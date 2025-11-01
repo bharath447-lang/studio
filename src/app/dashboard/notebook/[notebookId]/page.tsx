@@ -1,12 +1,14 @@
 'use client'
 
+import React from 'react';
 import { mockNotebooks } from "@/lib/data";
 import type { Notebook } from "@/lib/data";
 import { DocumentList } from "@/components/documents/document-list";
 import { ChatInterface } from "@/components/chat/chat-interface";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export default function NotebookPage({ params }: { params: { notebookId: string } }) {
+export default function NotebookPage({ params: paramsPromise }: { params: Promise<{ notebookId: string }> }) {
+  const params = React.use(paramsPromise);
   const notebook = mockNotebooks.find(nb => nb.id === params.notebookId);
 
   if (!notebook) {
