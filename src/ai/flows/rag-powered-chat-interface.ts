@@ -35,9 +35,7 @@ const ragPrompt = ai.definePrompt({
 
 Context: {{{context}}}
 
-Question: {{{query}}}
-
-Answer: `,
+Question: {{{query}}}`,
 });
 
 const ragPoweredChatFlow = ai.defineFlow(
@@ -48,6 +46,9 @@ const ragPoweredChatFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await ragPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('The AI did not produce any output.');
+    }
+    return output;
   }
 );

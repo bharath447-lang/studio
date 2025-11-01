@@ -46,7 +46,7 @@ const provideFeedbackPrompt = ai.definePrompt({
 
   Please process this feedback and provide a summary of the feedback and any suggestions for improving the AI in the future.  Confirm that you have stored the feedback, and return a success message.
   Return the output in JSON format.
-  `, // Ensure valid JSON is returned
+  `,
 });
 
 const provideFeedbackFlow = ai.defineFlow(
@@ -57,19 +57,21 @@ const provideFeedbackFlow = ai.defineFlow(
   },
   async input => {
     try {
-      const {output} = await provideFeedbackPrompt(input);
       // Here, you might also want to save the feedback to a database or other storage
       // for further analysis and model improvement.
-      console.log('Feedback processed:', input.feedback);
-      return {
-        success: true,
-        message: 'Feedback successfully processed and stored.',
-      };
+      console.log('Feedback processing for:', input.query);
+      const {output} = await provideFeedbackPrompt(input);
+      if (!output) {
+        throw new Error('The AI did not produce any output.');
+      }
+      return output;
     } catch (error) {
       console.error('Error processing feedback:', error);
+      const message = error instanceof Error ? error.message : 'An unknown error occurred.';
+      // We are not returning the raw error to the client for security.
       return {
         success: false,
-        message: `Failed to process feedback: ${error}`,
+        message: 'Failed to process feedback.',
       };
     }
   }
