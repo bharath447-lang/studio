@@ -2,45 +2,39 @@
 
 import { mockNotebooks } from "@/lib/data";
 import type { Notebook } from "@/lib/data";
-import { useEffect, useState } from "react";
 import { DocumentList } from "@/components/documents/document-list";
 import { ChatInterface } from "@/components/chat/chat-interface";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function NotebookPage({ params }: { params: { notebookId: string } }) {
-  const [notebook, setNotebook] = useState<Notebook | undefined>(undefined);
-  const [loading, setLoading] = useState(true);
+  const notebook = mockNotebooks.find(nb => nb.id === params.notebookId);
 
-  useEffect(() => {
-    setLoading(true);
-    const foundNotebook = mockNotebooks.find(nb => nb.id === params.notebookId);
-    setNotebook(foundNotebook);
-    setLoading(false);
-  }, [params.notebookId]);
-
-  if (loading) {
-      return (
-        <div className="flex h-full flex-col">
-            <header className="border-b p-4">
-                <Skeleton className="h-7 w-48" />
-            </header>
-            <div className="flex-1 overflow-hidden">
-                <div className="grid h-full grid-cols-1 md:grid-cols-3">
-                    <div className="h-full border-r p-4 space-y-2">
-                        <Skeleton className="h-8 w-32" />
-                        <Skeleton className="h-20 w-full" />
-                        <Skeleton className="h-20 w-full" />
-                    </div>
-                    <div className="h-full md:col-span-2 p-4">
-                        <Skeleton className="h-full w-full" />
+  if (!notebook) {
+      // It's good practice to handle the case where notebook is loading or not found.
+      // Since we are using mock data, we can assume it's found. 
+      // If this were a real app, we would have a loading state.
+      const isLoading = !notebook;
+      if (isLoading) {
+        return (
+            <div className="flex h-full flex-col">
+                <header className="border-b p-4">
+                    <Skeleton className="h-7 w-48" />
+                </header>
+                <div className="flex-1 overflow-hidden">
+                    <div className="grid h-full grid-cols-1 md:grid-cols-3">
+                        <div className="h-full border-r p-4 space-y-2">
+                            <Skeleton className="h-8 w-32" />
+                            <Skeleton className="h-20 w-full" />
+                            <Skeleton className="h-20 w-full" />
+                        </div>
+                        <div className="h-full md:col-span-2 p-4">
+                            <Skeleton className="h-full w-full" />
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-      )
-  }
-
-  if (!notebook) {
+        )
+      }
       return <div className="p-8">Notebook not found.</div>
   }
 
